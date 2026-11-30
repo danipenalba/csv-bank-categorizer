@@ -5,9 +5,9 @@ import json
 import sys
 
 from . import __version__
-from .parser import ParseError, read_transactions
-from .report import format_text, summarize, to_jsonable
-from .rules import RulesError, load_rules
+from .api import analyze_statement
+from .errors import CategorizerError
+from .report import format_text, to_jsonable
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -35,25 +35,21 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        rules = load_rules(args.rules)
-        transactions = read_transactions(
+        report = analyze_statement(
             args.csv,
+            args.rules,
             delimiter=args.delimiter,
             date_format=args.date_format,
             decimal_sep=args.decimal_sep,
         )
-    except (ParseError, RulesError) as exc:
+    except CategorizerError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
-    except OSError as exc:
-        print(f"Error: could not read file: {exc}", file=sys.stderr)
-        return 2
 
-    summary = summarize(rules.apply(transactions))
     if args.format == "json":
-        print(json.dumps(to_jsonable(summary), indent=2, ensure_ascii=False))
+        print(json.dumps(to_jsonable(report.months), indent=2, ensure_ascii=False))
     else:
-        print(format_text(summary), end="")
+        print(format_text(report.months), end="")
     return 0
 
 

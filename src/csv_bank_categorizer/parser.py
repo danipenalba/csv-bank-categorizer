@@ -5,12 +5,13 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from .errors import CategorizerError
 from .models import Transaction
 
 REQUIRED_COLUMNS = ("date", "description", "amount")
 
 
-class ParseError(ValueError):
+class ParseError(CategorizerError, ValueError):
     """The CSV file does not have the expected format."""
 
 

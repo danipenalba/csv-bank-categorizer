@@ -4,10 +4,11 @@ import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from .errors import CategorizerError
 from .models import Transaction
 
 
-class RulesError(ValueError):
+class RulesError(CategorizerError, ValueError):
     """The rules file is not valid."""
 
 

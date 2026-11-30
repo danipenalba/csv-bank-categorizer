@@ -22,18 +22,18 @@ def test_summarize_groups_by_month_and_category():
         tx(date(2026, 10, 3), "d", "100", "Payroll"),
     ]
     summary = summarize(txs)
-    assert list(summary) == ["2026-10", "2026-11"]
-    octo = summary["2026-10"]
-    assert octo["expenses_by_category"] == {"Food": Decimal(20), "Leisure": Decimal(5)}
-    assert octo["total_expenses"] == Decimal(25)
-    assert octo["income"] == Decimal(100)
-    assert octo["balance"] == Decimal(75)
-    assert summary["2026-11"]["balance"] == Decimal("-10.50")
+    assert [m.month for m in summary] == ["2026-10", "2026-11"]
+    octo = summary[0]
+    assert dict(octo.expenses_by_category) == {"Food": Decimal(20), "Leisure": Decimal(5)}
+    assert octo.total_expenses == Decimal(25)
+    assert octo.income == Decimal(100)
+    assert octo.balance == Decimal(75)
+    assert summary[1].balance == Decimal("-10.50")
 
 
 def test_empty_summary():
-    assert summarize([]) == {}
-    assert format_text({}) == "No transactions.\n"
+    assert summarize([]) == ()
+    assert format_text(()) == "No transactions.\n"
 
 
 def test_format_text_has_totals():

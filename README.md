@@ -56,6 +56,27 @@ A rule matches if any of its keywords appears in the description (case-insensiti
   Balance                        907.09
 ```
 
+## Use as a library
+
+The command line is a thin layer over a small public API, so other front ends (for example a GUI) can
+reuse the same core:
+
+```python
+from csv_bank_categorizer import CategorizerError, analyze_statement
+
+try:
+    report = analyze_statement("examples/statement.csv", "examples/rules.toml")
+except CategorizerError as exc:   # invalid CSV, invalid rules or unreadable file
+    print(exc)
+else:
+    for month in report.months:   # MonthSummary: month, expenses_by_category, total_expenses,
+        print(month.month, month.balance)  # income, balance
+    print(report.transactions[0].category)
+```
+
+`build_report(transactions, rules)` does the same from data that is already in memory. All result
+objects are immutable dataclasses, and the library never prints or exits the process.
+
 ## Technical decisions
 
 - **`Decimal` instead of `float`** for amounts, to avoid rounding errors with money.
@@ -63,8 +84,11 @@ A rule matches if any of its keywords appears in the description (case-insensiti
   since Python 3.11, so there are no dependencies.
 - **Substring matching, first rule wins**: simple to explain and to debug. A deliberate simplicity choice,
   not the only possible one.
-- **Split into modules** (`parser`, `rules`, `report`, `cli`) built from pure functions, so each part is
-  tested on its own. Models are immutable `dataclass`es.
+- **Split into modules** (`parser`, `rules`, `report`, `api`, `cli`) built from pure functions, so each
+  part is tested on its own. Models are immutable `dataclass`es.
+- **A single public API (`api.py`)** returns typed results (`StatementReport`, `MonthSummary`) instead of
+  nested dicts, and all input problems derive from one `CategorizerError`, so a front end needs one
+  `except` clause. The CLI only handles arguments and output formatting.
 - **Clear errors**: the CSV and the rules are validated and the CLI exits with code 2 and a message,
   including the line number when the problem is in a specific row.
 
