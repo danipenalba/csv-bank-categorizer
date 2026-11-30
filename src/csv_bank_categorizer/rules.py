@@ -8,7 +8,7 @@ from .models import Transaction
 
 
 class RulesError(ValueError):
-    """El archivo de reglas no es válido."""
+    """The rules file is not valid."""
 
 
 @dataclass(frozen=True)
@@ -24,10 +24,10 @@ class Rule:
 @dataclass(frozen=True)
 class RuleSet:
     rules: tuple[Rule, ...]
-    default_category: str = "Sin categoría"
+    default_category: str = "Uncategorized"
 
     def categorize(self, description: str) -> str:
-        """Devuelve la categoría de la primera regla que coincida (gana el orden del archivo)."""
+        """Return the category of the first matching rule (file order wins)."""
         for rule in self.rules:
             if rule.matches(description):
                 return rule.category
@@ -38,26 +38,26 @@ class RuleSet:
 
 
 def parse_rules(data: dict) -> RuleSet:
-    default = data.get("default_category", "Sin categoría")
+    default = data.get("default_category", "Uncategorized")
     if not isinstance(default, str) or not default.strip():
-        raise RulesError("'default_category' debe ser un texto no vacío")
+        raise RulesError("'default_category' must be a non-empty string")
 
     raw_rules = data.get("rules", [])
     if not isinstance(raw_rules, list):
-        raise RulesError("'rules' debe ser una lista de tablas [[rules]]")
+        raise RulesError("'rules' must be a list of [[rules]] tables")
 
     rules: list[Rule] = []
     for i, item in enumerate(raw_rules, start=1):
         category = item.get("category") if isinstance(item, dict) else None
         keywords = item.get("keywords") if isinstance(item, dict) else None
         if not isinstance(category, str) or not category.strip():
-            raise RulesError(f"Regla {i}: falta 'category'")
+            raise RulesError(f"Rule {i}: missing 'category'")
         if (
             not isinstance(keywords, list)
             or not keywords
             or not all(isinstance(k, str) and k.strip() for k in keywords)
         ):
-            raise RulesError(f"Regla {i}: 'keywords' debe ser una lista no vacía de textos")
+            raise RulesError(f"Rule {i}: 'keywords' must be a non-empty list of strings")
         rules.append(Rule(category.strip(), tuple(k.strip().casefold() for k in keywords)))
     return RuleSet(tuple(rules), default.strip())
 
@@ -67,5 +67,5 @@ def load_rules(path: str | Path) -> RuleSet:
         with open(path, "rb") as fh:
             data = tomllib.load(fh)
     except tomllib.TOMLDecodeError as exc:
-        raise RulesError(f"TOML no válido en {path}: {exc}") from exc
+        raise RulesError(f"Invalid TOML in {path}: {exc}") from exc
     return parse_rules(data)

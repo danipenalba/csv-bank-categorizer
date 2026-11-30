@@ -6,18 +6,18 @@ import pytest
 from csv_bank_categorizer.parser import ParseError, parse_amount, read_transactions
 
 
-def write(tmp_path, text, name="extracto.csv"):
+def write(tmp_path, text, name="statement.csv"):
     path = tmp_path / name
     path.write_text(text, encoding="utf-8")
     return path
 
 
 def test_read_basic(tmp_path):
-    path = write(tmp_path, "date,description,amount\n2026-10-01,Nomina,1800.00\n2026-10-02,Alquiler,-650\n")
+    path = write(tmp_path, "date,description,amount\n2026-10-01,Payroll,1800.00\n2026-10-02,Rent,-650\n")
     txs = read_transactions(path)
     assert [t.amount for t in txs] == [Decimal("1800.00"), Decimal(-650)]
     assert txs[0].date == date(2026, 10, 1)
-    assert txs[1].description == "Alquiler"
+    assert txs[1].description == "Rent"
 
 
 def test_header_is_case_insensitive_and_bom_tolerated(tmp_path):
@@ -27,7 +27,7 @@ def test_header_is_case_insensitive_and_bom_tolerated(tmp_path):
 
 
 def test_european_format(tmp_path):
-    path = write(tmp_path, "date;description;amount\n05/10/2026;Compra;-1.234,56\n")
+    path = write(tmp_path, "date;description;amount\n05/10/2026;Purchase;-1.234,56\n")
     txs = read_transactions(path, delimiter=";", date_format="%d/%m/%Y", decimal_sep=",")
     assert txs[0].amount == Decimal("-1234.56")
     assert txs[0].date == date(2026, 10, 5)
@@ -41,13 +41,13 @@ def test_missing_column(tmp_path):
 
 def test_bad_date_reports_line(tmp_path):
     path = write(tmp_path, "date,description,amount\n2026-10-01,a,1\nno-fecha,b,2\n")
-    with pytest.raises(ParseError, match="Línea 3"):
+    with pytest.raises(ParseError, match="Line 3"):
         read_transactions(path)
 
 
 def test_bad_amount_reports_line(tmp_path):
     path = write(tmp_path, "date,description,amount\n2026-10-01,a,abc\n")
-    with pytest.raises(ParseError, match="Línea 2"):
+    with pytest.raises(ParseError, match="Line 2"):
         read_transactions(path)
 
 

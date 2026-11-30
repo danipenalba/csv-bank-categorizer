@@ -1,19 +1,19 @@
-# Reglas de ejemplo. Gana la primera regla cuyo texto aparezca en la descripción
-# (sin distinguir mayúsculas). El orden importa.
-default_category = "Otros"
+# Example rules. The first rule whose keyword appears in the description wins
+# (case-insensitive). Order matters.
+default_category = "Other"
 
 [[rules]]
-category = "Vivienda"
-keywords = ["alquiler", "hipoteca"]
+category = "Housing"
+keywords = ["rent", "mortgage"]
 
 [[rules]]
-category = "Supermercado"
-keywords = ["supermercado"]
+category = "Groceries"
+keywords = ["supermarket"]
 
 [[rules]]
-category = "Ocio"
-keywords = ["netflix", "restaurante"]
+category = "Leisure"
+keywords = ["netflix", "restaurant"]
 
 [[rules]]
-category = "Transporte"
-keywords = ["gasolinera"]
+category = "Transport"
+keywords = ["gas station"]

@@ -1,71 +1,72 @@
 # csv-bank-categorizer
 
-CLI en Python que lee un extracto bancario en CSV, categoriza cada movimiento con reglas que defines tú
-en un archivo TOML y muestra un resumen mensual de gastos, ingresos y balance (en texto o JSON).
+A Python CLI that reads a bank statement CSV, categorizes each transaction using rules you define in a
+TOML file, and prints a monthly summary of expenses, income and balance (as text or JSON).
 
-> Herramienta de análisis personal con datos de ejemplo ficticios. No realiza operaciones ni da consejos financieros.
+> Personal analysis tool using fictional sample data. It does not perform any operations or give financial advice.
 
-## Problema que resuelve
+## Problem
 
-Los bancos exportan movimientos con descripciones poco legibles (`SUPERMERCADO EJEMPLO 0123`).
-Para saber en qué se va el dinero cada mes hay que clasificarlos a mano. Esta herramienta automatiza esa
-clasificación con reglas simples, fáciles de editar y de versionar.
+Banks export transactions with hard-to-read descriptions (`SAMPLE SUPERMARKET 0123`). To know where the
+money goes each month, you have to classify them by hand. This tool automates that classification with
+simple rules that are easy to edit and to keep under version control.
 
-## Uso
+## Usage
 
-Requiere Python 3.11 o superior y no tiene dependencias externas.
+Requires Python 3.11 or later and has no external dependencies.
 
 ```powershell
-pip install -e ".[dev]"      # opcional; también vale ejecutar con PYTHONPATH=src
-csv-bank-categorizer examples/extracto.csv --rules examples/rules.toml
-csv-bank-categorizer examples/extracto.csv --rules examples/rules.toml --format json
+pip install -e ".[dev]"      # optional; you can also run with PYTHONPATH=src
+csv-bank-categorizer examples/statement.csv --rules examples/rules.toml
+csv-bank-categorizer examples/statement.csv --rules examples/rules.toml --format json
 ```
 
-Sin instalar: `python -m csv_bank_categorizer examples/extracto.csv --rules examples/rules.toml` con `PYTHONPATH=src`.
+Without installing: `python -m csv_bank_categorizer examples/statement.csv --rules examples/rules.toml`
+with `PYTHONPATH=src`.
 
-### Formato del CSV
+### CSV format
 
-Cabecera obligatoria con las columnas `date`, `description` y `amount` (en cualquier orden, sin distinguir
-mayúsculas). Importe negativo = gasto, positivo = ingreso.
+A header with the columns `date`, `description` and `amount` is required (any order, case-insensitive).
+Negative amount = expense, positive = income.
 
-Opciones para extractos de otros bancos: `--delimiter ";"`, `--date-format "%d/%m/%Y"`, `--decimal-sep ","`.
+Options for statements from other banks: `--delimiter ";"`, `--date-format "%d/%m/%Y"`, `--decimal-sep ","`.
 
-### Formato de las reglas
+### Rules format
 
 ```toml
-default_category = "Otros"
+default_category = "Other"
 
 [[rules]]
-category = "Supermercado"
-keywords = ["supermercado"]
+category = "Groceries"
+keywords = ["supermarket"]
 ```
 
-Una regla coincide si alguna de sus palabras clave aparece en la descripción (sin distinguir mayúsculas).
-**Gana la primera regla que coincida**, por lo que el orden del archivo importa.
+A rule matches if any of its keywords appears in the description (case-insensitive).
+**The first matching rule wins**, so the order in the file matters.
 
-### Salida de ejemplo
+### Example output
 
 ```
 == 2026-10 ==
-  Vivienda                       650.00
-  Supermercado                   132.42
+  Housing                        650.00
+  Groceries                      132.42
   ...
-  Total gastos                   892.91
-  Ingresos                     1,800.00
+  Total expenses                 892.91
+  Income                       1,800.00
   Balance                        907.09
 ```
 
-## Decisiones técnicas
+## Technical decisions
 
-- **`Decimal` en vez de `float`** para los importes, para evitar errores de redondeo con dinero.
-- **Reglas en TOML**: legible para una persona y se lee con `tomllib`, que ya viene en la biblioteca estándar
-  desde Python 3.11, así que no hay dependencias.
-- **Coincidencia por subcadena y primera regla gana**: simple de explicar y de depurar. Es una elección de
-  simplicidad, no la única posible.
-- **Separación en módulos** (`parser`, `rules`, `report`, `cli`) con funciones puras, de modo que cada parte
-  se prueba por separado. Los modelos son `dataclass` inmutables.
-- **Errores claros**: el CSV y las reglas se validan y el CLI devuelve código 2 con un mensaje, indicando la
-  línea cuando el fallo está en un dato concreto.
+- **`Decimal` instead of `float`** for amounts, to avoid rounding errors with money.
+- **Rules in TOML**: readable by humans and parsed with `tomllib`, which ships with the standard library
+  since Python 3.11, so there are no dependencies.
+- **Substring matching, first rule wins**: simple to explain and to debug. A deliberate simplicity choice,
+  not the only possible one.
+- **Split into modules** (`parser`, `rules`, `report`, `cli`) built from pure functions, so each part is
+  tested on its own. Models are immutable `dataclass`es.
+- **Clear errors**: the CSV and the rules are validated and the CLI exits with code 2 and a message,
+  including the line number when the problem is in a specific row.
 
 ## Tests
 
@@ -74,13 +75,14 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Cubren el parseo (formatos europeos, BOM, errores con número de línea), las reglas (prioridad, validación),
-el resumen mensual y el CLI de extremo a extremo con los archivos de `examples/`.
+They cover parsing (European formats, BOM, errors with line numbers), rules (priority, validation), the
+monthly summary, and the CLI end to end using the files in `examples/`.
 
-## Limitaciones
+## Limitations
 
-- Solo coincidencia por subcadena: no hay expresiones regulares, ni reglas por importe o por fecha.
-- Un único archivo CSV por ejecución y una sola moneda; no hay conversión de divisas.
-- Sin detección de duplicados ni de transferencias entre cuentas propias (cuentan como gasto/ingreso).
-- Los formatos reales de cada banco varían; aquí se asume la cabecera `date,description,amount`.
-- Los datos de `examples/` son ficticios.
+- Substring matching only: no regular expressions, and no rules by amount or date.
+- One CSV file per run and a single currency; no currency conversion.
+- No duplicate detection and no detection of transfers between your own accounts (they count as
+  expense/income).
+- Real bank formats vary; this tool assumes the `date,description,amount` header.
+- The data in `examples/` is fictional.

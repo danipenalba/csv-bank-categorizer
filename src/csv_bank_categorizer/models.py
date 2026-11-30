@@ -7,7 +7,7 @@ from decimal import Decimal
 
 @dataclass(frozen=True)
 class Transaction:
-    """Un movimiento bancario. Importe negativo = gasto, positivo = ingreso."""
+    """A bank transaction. Negative amount = expense, positive = income."""
 
     date: date
     description: str

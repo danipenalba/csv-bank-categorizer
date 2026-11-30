@@ -13,20 +13,20 @@ from .rules import RulesError, load_rules
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="csv-bank-categorizer",
-        description="Categoriza un extracto bancario CSV y muestra un resumen mensual de gastos.",
+        description="Categorize a bank statement CSV and print a monthly spending summary.",
     )
-    p.add_argument("csv", help="Extracto CSV con columnas date,description,amount")
-    p.add_argument("--rules", required=True, help="Archivo de reglas en TOML")
-    p.add_argument("--format", choices=["text", "json"], default="text", help="Formato de salida")
-    p.add_argument("--delimiter", default=",", help="Separador de columnas del CSV (por defecto ',')")
+    p.add_argument("csv", help="Statement CSV with columns date,description,amount")
+    p.add_argument("--rules", required=True, help="Rules file in TOML format")
+    p.add_argument("--format", choices=["text", "json"], default="text", help="Output format")
+    p.add_argument("--delimiter", default=",", help="CSV column delimiter (default ',')")
     p.add_argument(
-        "--date-format", default="%Y-%m-%d", help="Formato de fecha (strptime, por defecto %%Y-%%m-%%d)"
+        "--date-format", default="%Y-%m-%d", help="Date format (strptime, default %%Y-%%m-%%d)"
     )
     p.add_argument(
         "--decimal-sep",
         choices=[".", ","],
         default=".",
-        help="Separador decimal de los importes (por defecto '.')",
+        help="Decimal separator used in amounts (default '.')",
     )
     p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return p
@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
     except OSError as exc:
-        print(f"Error: no se pudo leer el archivo: {exc}", file=sys.stderr)
+        print(f"Error: could not read file: {exc}", file=sys.stderr)
         return 2
 
     summary = summarize(rules.apply(transactions))

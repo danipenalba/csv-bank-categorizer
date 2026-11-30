@@ -9,9 +9,9 @@ TWOPLACES = Decimal("0.01")
 
 
 def summarize(transactions: list[Transaction]) -> dict[str, dict]:
-    """Agrupa por mes: gastos por categoría, total de gastos, ingresos y balance.
+    """Group by month: expenses per category, total expenses, income and balance.
 
-    Los gastos se devuelven como importes positivos. Los meses salen ordenados.
+    Expenses are returned as positive amounts. Months are sorted.
     """
     months: dict[str, dict] = {}
     expenses: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
@@ -41,21 +41,21 @@ def _fmt(value: Decimal) -> str:
 
 def format_text(summary: dict[str, dict]) -> str:
     if not summary:
-        return "No hay movimientos.\n"
+        return "No transactions.\n"
     lines: list[str] = []
     for month, data in summary.items():
         lines.append(f"== {month} ==")
         for category, amount in data["expenses_by_category"].items():
             lines.append(f"  {category:<24} {_fmt(amount):>12}")
-        lines.append(f"  {'Total gastos':<24} {_fmt(data['total_expenses']):>12}")
-        lines.append(f"  {'Ingresos':<24} {_fmt(data['income']):>12}")
+        lines.append(f"  {'Total expenses':<24} {_fmt(data['total_expenses']):>12}")
+        lines.append(f"  {'Income':<24} {_fmt(data['income']):>12}")
         lines.append(f"  {'Balance':<24} {_fmt(data['balance']):>12}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 
 def to_jsonable(summary: dict[str, dict]) -> dict:
-    """Versión serializable a JSON (importes como texto con 2 decimales)."""
+    """JSON-serializable version (amounts as strings with 2 decimals)."""
     return {
         month: {
             "expenses_by_category": {
