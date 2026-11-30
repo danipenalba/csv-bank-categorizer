@@ -1,0 +1,19 @@
+# Reglas de ejemplo. Gana la primera regla cuyo texto aparezca en la descripción
+# (sin distinguir mayúsculas). El orden importa.
+default_category = "Otros"
+
+[[rules]]
+category = "Vivienda"
+keywords = ["alquiler", "hipoteca"]
+
+[[rules]]
+category = "Supermercado"
+keywords = ["supermercado"]
+
+[[rules]]
+category = "Ocio"
+keywords = ["netflix", "restaurante"]
+
+[[rules]]
+category = "Transporte"
+keywords = ["gasolinera"]
