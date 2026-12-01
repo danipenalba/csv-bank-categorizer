@@ -4,17 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "csv-bank-categorizer"
-version = "0.1.0"
-description = "CLI que categoriza extractos bancarios CSV con reglas configurables y genera un resumen mensual."
+version = "0.2.0"
+description = "Categorize bank statement CSV files with configurable rules: command line tool, library and desktop panel."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff"]
+gui = ["PySide6-Essentials>=6.7"]
+dev = ["pytest>=8", "ruff", "mypy", "PySide6-Essentials>=6.7"]
+package = ["PySide6-Essentials>=6.7", "pyinstaller>=6"]
 
 [project.scripts]
 csv-bank-categorizer = "csv_bank_categorizer.cli:main"
+
+[project.gui-scripts]
+csv-bank-categorizer-gui = "csv_bank_categorizer.gui.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -25,3 +30,6 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.mypy]
+python_version = "3.11"
