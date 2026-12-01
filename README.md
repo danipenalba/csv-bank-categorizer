@@ -158,3 +158,7 @@ exporting, drag and drop, chart painting). GUI tests are skipped automatically w
 - Single-level undo only through "Discard changes" in the editor; there is no history of applied rules.
 - The packaged build is only scripted for Windows and has not been signed.
 - The data in `examples/` is fictional.
+
+## License
+
+[MIT](LICENSE)

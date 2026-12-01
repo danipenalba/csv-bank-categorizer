@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "csv-bank-categorizer"
 version = "0.2.0"
 description = "Categorize bank statement CSV files with configurable rules: command line tool, library and desktop panel."
+license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
