@@ -16,6 +16,42 @@ from .report import summarize
 from .rules import RuleSet, load_rules
 
 
+def load_statement(
+    csv_path: str | Path,
+    *,
+    delimiter: str = ",",
+    date_format: str = "%Y-%m-%d",
+    decimal_sep: str = ".",
+) -> list[Transaction]:
+    """Read the transactions of a statement CSV (uncategorized).
+
+    Raises:
+        CategorizerError: the CSV is invalid or cannot be read.
+    """
+    try:
+        return read_transactions(
+            csv_path, delimiter=delimiter, date_format=date_format, decimal_sep=decimal_sep
+        )
+    except OSError as exc:
+        raise CategorizerError(f"could not read file: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise CategorizerError(f"could not read file: it is not valid UTF-8 text ({exc})") from exc
+
+
+def load_ruleset(rules_path: str | Path) -> RuleSet:
+    """Read a TOML rules file.
+
+    Raises:
+        CategorizerError: the rules are invalid or the file cannot be read.
+    """
+    try:
+        return load_rules(rules_path)
+    except OSError as exc:
+        raise CategorizerError(f"could not read file: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise CategorizerError(f"could not read file: it is not valid UTF-8 text ({exc})") from exc
+
+
 def build_report(transactions: Iterable[Transaction], rules: RuleSet) -> StatementReport:
     """Categorize already-loaded transactions and summarize them by month."""
     categorized = tuple(rules.apply(list(transactions)))
@@ -35,11 +71,8 @@ def analyze_statement(
     Raises:
         CategorizerError: the CSV or the rules are invalid, or a file cannot be read.
     """
-    try:
-        rules = load_rules(rules_path)
-        transactions = read_transactions(
-            csv_path, delimiter=delimiter, date_format=date_format, decimal_sep=decimal_sep
-        )
-    except OSError as exc:
-        raise CategorizerError(f"could not read file: {exc}") from exc
+    rules = load_ruleset(rules_path)
+    transactions = load_statement(
+        csv_path, delimiter=delimiter, date_format=date_format, decimal_sep=decimal_sep
+    )
     return build_report(transactions, rules)

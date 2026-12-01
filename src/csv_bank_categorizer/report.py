@@ -37,7 +37,7 @@ def summarize(transactions: Iterable[Transaction]) -> tuple[MonthSummary, ...]:
     return tuple(months)
 
 
-def _fmt(value: Decimal) -> str:
+def format_money(value: Decimal) -> str:
     return f"{value.quantize(TWOPLACES):,.2f}"
 
 
@@ -49,10 +49,10 @@ def format_text(months: Iterable[MonthSummary]) -> str:
     for m in months:
         lines.append(f"== {m.month} ==")
         for category, amount in m.expenses_by_category.items():
-            lines.append(f"  {category:<24} {_fmt(amount):>12}")
-        lines.append(f"  {'Total expenses':<24} {_fmt(m.total_expenses):>12}")
-        lines.append(f"  {'Income':<24} {_fmt(m.income):>12}")
-        lines.append(f"  {'Balance':<24} {_fmt(m.balance):>12}")
+            lines.append(f"  {category:<24} {format_money(amount):>12}")
+        lines.append(f"  {'Total expenses':<24} {format_money(m.total_expenses):>12}")
+        lines.append(f"  {'Income':<24} {format_money(m.income):>12}")
+        lines.append(f"  {'Balance':<24} {format_money(m.balance):>12}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 

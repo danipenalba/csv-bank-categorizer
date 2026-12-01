@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -70,3 +71,29 @@ def load_rules(path: str | Path) -> RuleSet:
     except tomllib.TOMLDecodeError as exc:
         raise RulesError(f"Invalid TOML in {path}: {exc}") from exc
     return parse_rules(data)
+
+
+def _toml_str(value: str) -> str:
+    """Quote a string as a TOML basic string."""
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\u007f")
+
+
+def dump_rules(ruleset: RuleSet) -> str:
+    """Serialize a rule set to TOML text that `parse_rules` reads back to an equal rule set."""
+    lines = [f"default_category = {_toml_str(ruleset.default_category)}"]
+    for rule in ruleset.rules:
+        keywords = ", ".join(_toml_str(k) for k in rule.keywords)
+        lines += ["", "[[rules]]", f"category = {_toml_str(rule.category)}", f"keywords = [{keywords}]"]
+    return "\n".join(lines) + "\n"
+
+
+def save_rules(path: str | Path, ruleset: RuleSet) -> None:
+    """Write the rules to `path` (atomically, so a failure never leaves a half-written file)."""
+    target = Path(path)
+    tmp = target.with_name(target.name + ".tmp")
+    try:
+        tmp.write_text(dump_rules(ruleset), encoding="utf-8", newline="\n")
+        tmp.replace(target)
+    except OSError as exc:
+        tmp.unlink(missing_ok=True)
+        raise CategorizerError(f"could not write rules file: {exc}") from exc
